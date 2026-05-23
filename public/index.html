@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Trustless AI Agent — Arc × USDC</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#05080d;--surface:#0b1019;--border:#192030;--accent:#00e5b4;--blue:#4f8bff;--warn:#f59e0b;--red:#ef4444;--green:#22c55e;--text:#e8f0fe;--muted:#5a6a80;}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,180,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,180,.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px;position:relative;z-index:1;}
+header{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:28px;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--blue));display:flex;align-items:center;justify-content:center;font-size:20px;}
+.logo h1{font-size:17px;font-weight:800;}
+.logo span{display:block;font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;}
+.pill{display:flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--green);border-radius:20px;font-size:11px;color:var(--green);font-family:'Space Mono',monospace;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+#demo-badge{padding:4px 10px;background:rgba(245,158,11,.15);border:1px solid var(--warn);border-radius:12px;font-size:10px;color:var(--warn);font-family:'Space Mono',monospace;display:none;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px;}
+.scard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;overflow:hidden;transition:border-color .2s;}
+.scard:hover{border-color:var(--accent);}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--blue));}
+.slabel{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.sval{font-size:26px;font-weight:800;color:var(--accent);font-family:'Space Mono',monospace;}
+.ssub{font-size:11px;color:var(--muted);margin-top:3px;}
+.prog-wrap{background:var(--border);border-radius:3px;height:3px;margin-top:8px;overflow:hidden;}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:3px;transition:width .5s ease;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+@media(max-width:680px){.grid{grid-template-columns:1fr;}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;}
+.ctitle{font-size:11px;font-weight:600;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.fg{margin-bottom:13px;}
+label{display:block;font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+input,select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:'Space Mono',monospace;font-size:12px;outline:none;transition:border-color .2s;}
+input:focus,select:focus{border-color:var(--accent);}
+select option{background:var(--surface);}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#00c49a);color:#000;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,229,180,.3);}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+#result{margin-top:12px;padding:12px;border-radius:7px;font-family:'Space Mono',monospace;font-size:11px;line-height:1.6;display:none;word-break:break-all;}
+.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--green);}
+.fail{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red);}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.prow:last-child{border:none;}
+.pname{color:var(--muted);font-family:'Space Mono',monospace;font-size:10px;text-transform:uppercase;}
+.pval{color:var(--accent);font-family:'Space Mono',monospace;font-weight:700;font-size:12px;}
+.log-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;}
+.log-list{max-height:320px;overflow-y:auto;}
+.litem{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.litem:last-child{border:none;}
+.lbadge{padding:3px 8px;border-radius:4px;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;white-space:nowrap;flex-shrink:0;margin-top:1px;}
+.b-ok{background:rgba(34,197,94,.15);color:var(--green);}
+.b-no{background:rgba(239,68,68,.15);color:var(--red);}
+.b-err{background:rgba(245,158,11,.15);color:var(--warn);}
+.linfo{flex:1;color:var(--muted);line-height:1.5;}
+.linfo strong{color:var(--text);}
+.lamount{font-family:'Space Mono',monospace;font-weight:700;color:var(--accent);flex-shrink:0;}
+.empty{text-align:center;padding:36px;color:var(--muted);font-family:'Space Mono',monospace;font-size:12px;}
+.rbtn{padding:4px 12px;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:10px;cursor:pointer;font-family:'Space Mono',monospace;margin-left:auto;transition:all .2s;}
+.rbtn:hover{border-color:var(--accent);color:var(--accent);}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+a.txlink{color:var(--blue);text-decoration:none;font-size:10px;}
+a.txlink:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🤖</div>
+      <div>
+        <h1 id="aname">Trustless AI Agent</h1>
+        <span>Arc × USDC Treasury</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="demo-badge">⚠ DEMO MODE</span>
+      <div class="pill"><div class="dot"></div>ACTIVE</div>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="scard">
+      <div class="slabel">💰 Treasury Balance</div>
+      <div class="sval" id="balance">—</div>
+      <div class="ssub">USDC on Arc</div>
+    </div>
+    <div class="scard">
+      <div class="slabel">📅 Daily Budget Remaining</div>
+      <div class="sval" id="daily-rem">—</div>
+      <div class="ssub" id="daily-sub">of 50 USDC / day</div>
+      <div class="prog-wrap"><div class="prog-bar" id="daily-prog" style="width:0%"></div></div>
+    </div>
+    <div class="scard">
+      <div class="slabel">✅ Approved Transactions</div>
+      <div class="sval" id="approved">0</div>
+      <div class="ssub" id="success-rate">0% success rate</div>
+    </div>
+    <div class="scard">
+      <div class="slabel">🔗 Arc Wallet</div>
+      <div class="sval" style="font-size:15px;margin-top:4px" id="wallet-addr">Loading...</div>
+      <div class="ssub">Arc Testnet</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="ctitle">⚡ Submit Payment Request</div>
+      <div class="fg">
+        <label>Amount (USDC)</label>
+        <input id="f-amount" type="number" placeholder="e.g. 2.5" min="0.01" step="0.01"/>
+      </div>
+      <div class="fg">
+        <label>Recipient Address</label>
+        <input id="f-recipient" type="text" placeholder="0x742d35Cc6634C0532925a3b8..."/>
+      </div>
+      <div class="fg">
+        <label>Category</label>
+        <select id="f-category">
+          <option value="api_payment">api_payment — Pay API Access</option>
+          <option value="service_fee">service_fee — Service Fee</option>
+          <option value="reward">reward — Contributor Reward</option>
+          <option value="escrow_release">escrow_release — Release Escrow</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Reason</label>
+        <input id="f-reason" type="text" placeholder="e.g. Access real-time crypto price data"/>
+      </div>
+      <button class="btn btn-primary" id="pay-btn" onclick="submitPay()">🚀 Send to Agent</button>
+      <div id="result"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">🛡 Active Policies</div>
+      <div class="prow"><span class="pname">Max per Transaction</span><span class="pval" id="p1">—</span></div>
+      <div class="prow"><span class="pname">Daily Spending Limit</span><span class="pval" id="p2">—</span></div>
+      <div class="prow"><span class="pname">Spent Today</span><span class="pval" id="p3">—</span></div>
+      <div class="prow"><span class="pname">Minimum Balance</span><span class="pval" id="p4">—</span></div>
+      <div class="prow"><span class="pname">Recipient Whitelist</span><span class="pval" id="p5">—</span></div>
+      <div class="prow"><span class="pname">Allowed Categories</span>
+        <span class="pval" id="p6" style="font-size:9px;text-align:right;max-width:55%">—</span></div>
+      <div style="margin-top:16px;padding:11px;background:rgba(0,229,180,.04);border:1px solid rgba(0,229,180,.12);border-radius:8px;font-size:11px;color:var(--muted);line-height:1.6;font-family:'Space Mono',monospace;">
+        Every transaction is automatically validated before being executed onchain.<br/>
+        Requests that violate any policy are rejected without execution.
+      </div>
+    </div>
+  </div>
+
+  <div class="log-wrap">
+    <div class="ctitle">
+      📋 Agent Decision Log
+      <button class="rbtn" onclick="load()">↻ Refresh</button>
+    </div>
+    <div class="log-list" id="log"></div>
+  </div>
+</div>
+
+<script>
+async function load() {
+  try {
+    const [sRes, dRes] = await Promise.all([
+      fetch('/api/status').then(r => r.json()),
+      fetch('/api/decisions').then(r => r.json()),
+    ]);
+    if (sRes.success) {
+      const d = sRes.data;
+      document.getElementById('aname').textContent     = d.name;
+      document.getElementById('balance').textContent   = d.treasury.balance.toFixed(2);
+      document.getElementById('daily-rem').textContent = d.policies.remainingDailyBudget.toFixed(2);
+      document.getElementById('daily-sub').textContent = `${d.policies.dailySpent.toFixed(2)} of ${d.policies.dailySpendingLimit} USDC spent today`;
+      document.getElementById('daily-prog').style.width = Math.min((d.policies.dailySpent / d.policies.dailySpendingLimit)*100,100)+'%';
+      document.getElementById('approved').textContent     = d.stats.approved;
+      document.getElementById('success-rate').textContent = d.stats.successRate+'% success rate';
+      const addr = d.wallet?.address || '';
+      document.getElementById('wallet-addr').textContent = addr ? addr.slice(0,8)+'...'+addr.slice(-6) : 'Demo';
+      document.getElementById('p1').textContent = d.policies.maxPerTransaction+' USDC';
+      document.getElementById('p2').textContent = d.policies.dailySpendingLimit+' USDC';
+      document.getElementById('p3').textContent = d.policies.dailySpent.toFixed(2)+' USDC';
+      document.getElementById('p4').textContent = d.policies.minimumBalance+' USDC';
+      document.getElementById('p5').textContent = d.policies.whitelistActive ? 'ENABLED' : 'DISABLED';
+      document.getElementById('p6').textContent = d.policies.allowedCategories.join(' · ');
+      if (d.demoMode) document.getElementById('demo-badge').style.display='inline';
+    }
+    if (dRes.success) renderLog(dRes.data);
+  } catch(e){ console.error(e); }
+}
+
+function renderLog(items) {
+  const el = document.getElementById('log');
+  if (!items.length) { el.innerHTML='<div class="empty">No decisions yet. Try submitting a payment request above.</div>'; return; }
+  el.innerHTML = items.map(d => {
+    let cls,label;
+    if (d.action==='APPROVED_AND_EXECUTED'){cls='b-ok';label='✅ APPROVED';}
+    else if (d.action==='REJECTED'){cls='b-no';label='❌ REJECTED';}
+    else{cls='b-err';label='⚠ FAILED';}
+    const time  = new Date(d.timestamp).toLocaleTimeString('en-US');
+    const short = a => a ? a.slice(0,8)+'...'+a.slice(-6) : '';
+    const tx    = d.result?.txHash;
+    const url   = d.result?.explorerUrl;
+    return `<div class="litem">
+      <span class="lbadge ${cls}">${label}</span>
+      <div class="linfo">
+        <strong>${d.request.category}</strong> — ${d.request.reason}<br/>
+        <span>to: ${short(d.request.recipient)} &nbsp;•&nbsp; ${time}</span>
+        ${tx?`<br/><a class="txlink" href="${url||'#'}" target="_blank">🔗 ${tx.slice(0,20)}...${d.result.demoMode?' (demo)':''}</a>`:''}
+        ${!d.policyCheck.approved?`<br/><span style="color:var(--red)">${d.policyCheck.reason}</span>`:''}
+      </div>
+      <div class="lamount">${d.request.amount} USDC</div>
+    </div>`;
+  }).join('');
+}
+
+async function submitPay() {
+  const btn=document.getElementById('pay-btn');
+  const res=document.getElementById('result');
+  const payload={
+    amount:   parseFloat(document.getElementById('f-amount').value),
+    recipient:document.getElementById('f-recipient').value.trim(),
+    category: document.getElementById('f-category').value,
+    reason:   document.getElementById('f-reason').value.trim(),
+  };
+  if (!payload.amount||!payload.recipient||!payload.reason) return showResult(false,'All fields are required.');
+  btn.disabled=true; btn.textContent='⏳ Processing...'; res.style.display='none';
+  try {
+    const r = await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await r.json();
+    if (data.success) {
+      const tx=data.data?.result;
+      showResult(true,`✅ Approved & executed!\nTxHash : ${tx?.txHash||'N/A'}\nStatus : ${tx?.state||'CONFIRMED'}${tx?.demoMode?'\n(Demo Mode — no real transaction)':''}`);
+      load();
+    } else {
+      showResult(false,'❌ '+(data.data?.policyCheck?.reason||data.error||'Rejected by agent'));
+    }
+  } catch(e){ showResult(false,'Error: '+e.message); }
+  btn.disabled=false; btn.textContent='🚀 Send to Agent';
+}
+
+function showResult(ok,msg){
+  const el=document.getElementById('result');
+  el.className=ok?'ok':'fail'; el.textContent=msg; el.style.display='block';
+}
+
+load();
+setInterval(load,15000);
+</script>
+</body>
+</html>
